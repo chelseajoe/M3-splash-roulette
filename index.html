@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Splash Roulette v13: Before Midnight</title>
+<title>Splash Roulette v18: Before Midnight</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -367,6 +367,38 @@ h1,h2,h3{font-family:var(--title);font-weight:600;letter-spacing:.01em;margin:0}
 .seg input[type=checkbox]:checked+span::before{content:"☑ "}
 .seg.diff span{display:inline-flex;align-items:center;gap:6px;padding:.15em .8em .15em .35em}
 .seg.diff svg{width:30px;height:28px}
+.pairbox{padding:10px 12px;border-color:var(--pc);box-shadow:0 0 0 3px var(--pc);transition:border-color .3s,box-shadow .3s}
+.pairbox .pnow b{color:var(--pc)}
+.prow2{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;align-items:end}
+.pnow small,.pnext small{display:block;font-weight:800;font-size:.8rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em}
+.pnow b{display:block;font-family:var(--title);font-weight:600;font-size:2.3rem;line-height:1;color:var(--ink)}
+.pnext b{display:block;font-family:var(--title);font-weight:600;font-size:1.4rem;line-height:1.1;color:var(--ink-soft)}
+.pnow span,.pnext span{display:block;font-size:.85rem;font-weight:700;line-height:1.2;margin-top:3px}
+.pskip{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px}
+.pskip .btn{padding:0 .7em;font-size:1rem}
+.pskip .quiet{font-size:.78rem}
+.ptag{background:var(--yellow);color:#2d2a3a;border-radius:999px;padding:0 .4em;font-size:.85em}
+.pairset{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.pairset input{width:64px;font-size:1.1rem;font-weight:800;border:2.5px solid var(--ink);border-radius:10px;padding:2px 6px;background:var(--card)}
+.pairset .quiet{font-size:.9rem}
+.usehint{flex-basis:100%;display:flex;justify-content:center;margin-bottom:2px;pointer-events:none}
+.usehint span{position:relative;background:#fff;color:#2d2a3a;border:3px solid #2d2a3a;border-radius:999px;padding:.15em .9em;font-weight:800;font-size:clamp(.75rem,1.9vh,1.05rem);box-shadow:0 3px 0 #2d2a3a;animation:hintbob 1.2s ease-in-out infinite;white-space:nowrap}
+.usehint span::after{content:"";position:absolute;left:50%;bottom:-11px;margin-left:-8px;border:8px solid transparent;border-top-color:#2d2a3a;border-bottom:0}
+.usehint span::before{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0;z-index:1}
+@keyframes hintbob{50%{transform:translateY(-4px)}}
+.cstamp{display:inline-flex;align-items:center;gap:.3em;vertical-align:middle;padding:.05em .55em .05em .3em;margin-right:.2em;border:3px solid #2d2a3a;border-radius:14px;box-shadow:0 3px 0 #2d2a3a;color:#fff;font-family:var(--title);font-weight:600;font-size:.9em;line-height:1.2;transform:rotate(-4deg);animation:cstamp .5s cubic-bezier(.2,1.6,.4,1)}
+.cstamp.sw{background:#3aa8ff}.cstamp.sa{background:#a9a5a0}
+.cstamp .si{display:inline-grid;place-items:center;width:.95em;height:.95em}.cstamp .si svg{width:100%;height:100%}
+.cstamp.sa .si svg path{stroke:#fff}
+@keyframes cstamp{from{opacity:0;transform:rotate(-4deg) scale(1.8)}}
+.stamp{position:absolute;left:50%;top:40%;z-index:24;display:flex;align-items:center;gap:.35em;padding:.15em .6em .15em .35em;border:5px solid #2d2a3a;border-radius:22px;box-shadow:0 6px 0 #2d2a3a;font-family:var(--title);font-weight:600;font-size:clamp(2.2rem,7vh,4.2rem);line-height:1.1;color:#fff;pointer-events:none;transform:translate(-50%,-50%) rotate(-7deg);animation:stamp 1.6s cubic-bezier(.2,1.5,.4,1) forwards}
+.stamp.sw{background:#3aa8ff}
+.stamp.sa{background:#a9a5a0}
+.stamp .si{display:inline-grid;place-items:center;width:1em;height:1em}
+.stamp .si svg{width:100%;height:100%}
+.stamp.sa .si svg path{stroke:#fff}
+@keyframes stamp{0%{opacity:0;transform:translate(-50%,-50%) rotate(-7deg) scale(2.2)}14%{opacity:1;transform:translate(-50%,-50%) rotate(-7deg) scale(.95)}22%{transform:translate(-50%,-50%) rotate(-7deg) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(-7deg) scale(1)}}
+@media (prefers-reduced-motion: reduce){.usehint span,.stamp{animation:none!important}}
 </style>
 </head>
 <body>
@@ -375,7 +407,7 @@ h1,h2,h3{font-family:var(--title);font-weight:600;letter-spacing:.01em;margin:0}
 <script>
 (function(){
 "use strict";
-var KEY='splash-v13';
+var KEY='splash-v18';
 var INK='var(--ink)';
 var COLORS=['#5b9bff','#ffb020'];
 var BOSSES={
@@ -599,7 +631,7 @@ function sfx(k){
 }
 
 /* ---------- state ---------- */
-var setup={a:'Blue Robot',b:'Yellow Robot',c:'Our Robot',easy:true,mode:'pvp',timer:'normal',plan:[0,2,3],splan:[2,3],diff:'normal'};
+var setup={pairsOn:true,pairs:15,a:'Blue Robot',b:'Yellow Robot',c:'Our Robot',easy:true,mode:'pvp',timer:'normal',plan:[0,2,3],splan:[2,3],diff:'normal'};
 function curPlan(){var p=(setup.mode==='cpu'?setup.splan:setup.plan)||[0];p=p.filter(function(x){return x>=0&&x<4;}).sort();return p.length?p:[0];}
 try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.setup)for(var k in sv.setup)if(Object.prototype.hasOwnProperty.call(setup,k))setup[k]=sv.setup[k];}catch(e){}
 function saveSetup(){try{localStorage.setItem(KEY,JSON.stringify({setup:setup}));}catch(e){}}
@@ -617,9 +649,11 @@ function applyTheme(){var th=null;try{th=localStorage.getItem(KEY+'-theme');}cat
 function cycleTheme(){var c=document.documentElement.getAttribute('data-theme');var n=!c?'dark':(c==='dark'?'light':'');try{if(n)localStorage.setItem(KEY+'-theme',n);else localStorage.removeItem(KEY+'-theme');}catch(e){}applyTheme();render();}
 function themeLabel(){var c=document.documentElement.getAttribute('data-theme');return c==='dark'?'Night':(c==='light'?'Day':'Auto');}
 
+function pairSplitText(){var n=Math.max(2,Math.min(25,+setup.pairs||15)),a=Math.ceil(n/2);return setup.mode==='cpu'?'The whole class: pairs 1–'+n+'.':esc(setup.a||'Blue Robot')+': pairs 1–'+a+' · '+esc(setup.b||'Yellow Robot')+': pairs '+(a+1)+'–'+n+'.';}
 function newState(){
   var cpu=setup.mode==='cpu';
-  return {screen:'story',mode:setup.mode,teams:[{name:cpu?(setup.c.trim()||'Our Robot'):(setup.a.trim()||'Blue Robot'),color:COLORS[0]},cpu?{name:BOSSES[LEVELS[curPlan()[0]].boss].name,color:BOSSES[LEVELS[curPlan()[0]].boss].color,cpu:true}:{name:setup.b.trim()||'Yellow Robot',color:COLORS[1]}],score:[0,0],plan:curPlan(),pi:0,diff:setup.diff||'normal',angry:false,round:curPlan()[0],easy:setup.easy,timerMode:setup.timer,timerLen:0,timeLeft:0,attempts:1,turn:0,log:[],caption:'',tut:null,mag:null};
+  var pn=Math.max(2,Math.min(25,+setup.pairs||15));
+  return {pairsOn:!!setup.pairsOn,pairN:pn,pptr:[0,0],pcalls:{},screen:'story',mode:setup.mode,teams:[{name:cpu?(setup.c.trim()||'Our Robot'):(setup.a.trim()||'Blue Robot'),color:COLORS[0]},cpu?{name:BOSSES[LEVELS[curPlan()[0]].boss].name,color:BOSSES[LEVELS[curPlan()[0]].boss].color,cpu:true}:{name:setup.b.trim()||'Yellow Robot',color:COLORS[1]}],score:[0,0],plan:curPlan(),pi:0,diff:setup.diff||'normal',angry:false,round:curPlan()[0],easy:setup.easy,timerMode:setup.timer,timerLen:0,timeLeft:0,attempts:1,turn:0,log:[],caption:'',tut:null,mag:null};
 }
 function setupLives(lives){S.teams.forEach(function(t){t.lives=lives;t.max=lives;t.items=[];t.newCount=0;t.cuffed=false;});S.bucket=false;}
 function startRound(){
@@ -640,14 +674,34 @@ function load(){
   for(var s=0;s<size;s++)setTimeout(function(){sfx('shell');},s*140+200);
 }
 function dropFirst(){var sh=S.mag.shift();S.know.shift();if(sh==='w')S.known.w=Math.max(0,S.known.w-1);else S.known.a=Math.max(0,S.known.a-1);return sh;}
+function pairList(ti){var n=S.pairN,a=Math.ceil(n/2),r=[],i;if(S.mode==='cpu'){for(i=1;i<=n;i++)r.push(i);}else if(ti===0){for(i=1;i<=a;i++)r.push(i);}else{for(i=a+1;i<=n;i++)r.push(i);}return r;}
+function pairsActive(){return !!S&&S.pairsOn&&S.tut==null;}
+function curPair(ti){var l=pairList(ti);return l[((S.pptr[ti]%l.length)+l.length)%l.length];}
+function nextPairOf(ti){var l=pairList(ti);return l[(((S.pptr[ti]+1)%l.length)+l.length)%l.length];}
+function captainOf(p){return ((S.pcalls[p]||0)%2)?'B':'A';}
+function pairTag(ti){return pairsActive()&&!S.teams[ti].cpu?' · <span class="ptag">Pair '+curPair(ti)+'</span>':'';}
+function advancePair(ti){if(!pairsActive()||S.teams[ti].cpu)return;var p=curPair(ti);S.pcalls[p]=(S.pcalls[p]||0)+1;S.pptr[ti]++;}
+function pairBox(){
+  if(!pairsActive())return '';
+  var ct=S.turn,h='<div class="box sk pairbox" style="--pc:'+S.teams[ct].color+'"><div class="prow2">';
+  if(S.teams[ct].cpu){var cp=curPair(0);
+    h+='<div class="pnow"><small>'+esc(S.teams[ct].name)+'’s turn · predictor</small><b>Pair '+cp+'</b><span>Say: “I think '+esc(S.teams[ct].name)+' will splash us / itself.”</span></div>';
+  }else{var p=curPair(ct),nt=S.mode==='cpu'?ct:1-ct,np=S.mode==='cpu'?nextPairOf(ct):curPair(nt),c=captainOf(p);
+    h+='<div class="pnow"><small>Speaking now</small><b>Pair '+p+'</b></div>'+
+      '<div class="pnext"><small>Get ready</small><b>Pair '+np+'</b>'+(S.mode==='cpu'?'':'<span>'+esc(S.teams[nt].name)+'</span>')+'</div>';
+  }
+  var ti=S.teams[ct].cpu?0:ct;
+  return h+'</div><div class="pskip"><button class="btn small" data-act="pprev" data-t="'+ti+'" aria-label="Previous pair">‹</button><span class="quiet">absent? skip a pair</span><button class="btn small" data-act="pnext" data-t="'+ti+'" aria-label="Next pair">›</button></div></div>';
+}
 function magDead(){return !S.mag||!S.mag.length||S.mag.indexOf('w')<0;}
 function reloadMsg(){return S.mag&&S.mag.length?'Only air left in the gun… reloading!':'The gun is empty… reloading.';}
+function shotBadge(shell,dmg){return '<span class="cstamp '+(shell==='w'?'sw':'sa')+'"><span class="si">'+(shell==='w'?dropIcon():airIcon())+'</span>'+(shell==='w'?(dmg>1?'WATER ×2':'WATER'):'AIR')+'</span> ';}
 function cap(html){S.caption=html;var c=document.getElementById('caption');if(c)c.innerHTML=html;}
 function addLog(t,txt){S.log.unshift({c:t.color,txt:txt});S.log=S.log.slice(0,5);}
 
 /* camera: in class vs class the whole scene swings round to the other robot; against the CPU you always sit on your own side */
 function switchTo(next,after){
-  S.timeLeft=S.timerLen;
+  S.timeLeft=S.timerLen;S.usedItem=false;
   if(next===S.turn||isCPU()){S.turn=next;if(after)after();render();maybeCPU();return;}
   var sc=document.getElementById('scene');sfx('whoosh');
   if(sc)sc.classList.add('turnout');
@@ -699,7 +753,7 @@ function useItem(i){
   if(id==='bucket'&&S.bucket){cap('The bucket is already full!');return;}
   if(id==='cuffs'&&opp().cuffed){cap('They are already in handcuffs!');return;}
   if(id==='steal'){var theirs=stealable(t,opp());if(!theirs.length){cap(opp().items.length?'Nothing useful to steal right now!':'They have nothing to steal!');return;}modal={type:'steal',idx:i};sfx('boop');render();return;}
-  markUsed(t,i);
+  markUsed(t,i);S.usedItem=true;
   if(id==='manual'){t.items.splice(i,1);S.know[0]=S.mag[0];addLog(t,'🔧 Manual');modal={type:'manual'};sfx('boop');render();return;}
   t.items.splice(i,1);
   var note=applyCore(id,t);
@@ -727,7 +781,7 @@ function stealPick(id){
   if(id==='kit'&&(t.lives>=t.max||cracked(t))){cap('That won’t help you right now!');return;}
   if(id==='bucket'&&S.bucket){cap('The bucket is already full!');return;}
   if(id==='cuffs'&&o.cuffed){cap('They are already in handcuffs!');return;}
-  markUsed(t,modal.idx);t.items.splice(modal.idx,1);markUsed(o,k);o.items.splice(k,1);S.viaSteal=true;
+  S.usedItem=true;markUsed(t,modal.idx);t.items.splice(modal.idx,1);markUsed(o,k);o.items.splice(k,1);S.viaSteal=true;
   if(id==='manual'){S.know[0]=S.mag[0];addLog(t,'Steal → Manual');modal={type:'manual'};render();return;}
   var note=applyCore(id,t);
   modal={type:'item',id:id,note:'You stole '+ITEMS[id].name+'! '+note,phrase:'Give me that!'};sfx('boop');render();
@@ -820,15 +874,16 @@ function fire(self){
     sfx('boom');sfx('splash');setTimeout(function(){sfx('zap');},260);
     if(sc){sc.classList.remove('shake');void sc.offsetWidth;sc.classList.add('shake');}
     if(atViewer)lensFX();else streamFX();
-    cap('<span class="w">'+(dmg>1?'DOUBLE SPLASH! 🪣':'SPLASH! 💦')+'</span> '+esc(target.name)+' −'+dmg+' charge'+(dmg>1?'s':'')+' <span class="hl">zzzt!</span>'+(target.cpu&&S.tut==null?' <span class="maxline">'+esc(target.name)+':</span> '+BOSS().hit:''));
+    cap(shotBadge('w',dmg)+'<span class="w">'+(dmg>1?'DOUBLE SPLASH!':'SPLASH!')+'</span> '+esc(target.name)+' −'+dmg+' charge'+(dmg>1?'s':'')+' <span class="hl">zzzt!</span>'+(target.cpu&&S.tut==null?' <span class="maxline">'+esc(target.name)+':</span> '+BOSS().hit:''));
     addLog(t,(self?'Splashed themselves':'Splashed '+target.name)+': water');
   } else {
     sfx('click2');setTimeout(function(){sfx('air');},180);puffFX(atViewer);
-    cap('💨 <span class="hl">pssst…</span> only air!'+(self?' '+esc(t.name)+' goes again!':''));
+    cap(shotBadge('a',1)+'<span class="hl">pssst…</span> only air!'+(self?' '+esc(t.name)+' goes again!':''));
     addLog(t,(self?'Splashed themselves':'Splashed '+target.name)+': air');
   }
   setTimeout(function(){
     anim=null;busy=false;
+    advancePair(S.turn);
     if(target.lives<=0&&S.tut==null){roundOver(ti===0?1:0);return;}
     var kept=false,next=S.turn;
     var cuffNote=null;
@@ -837,7 +892,7 @@ function fire(self){
       if(S.tut!=null){var ex=TUT[S.tut].expect;if(ex==='shoot-opp'||ex==='shoot-self'){S.tut++;var st=TUT[S.tut];if(st&&st.setup)st.setup();sfx('boop');}}
       if(cuffNote)cap('⛓️ <span class="hl">'+esc(cuffNote)+'</span> '+'is in handcuffs and misses a turn! '+esc(me().name)+' goes again.');
       else if(kept)cap('<span class="hl">'+esc(me().name)+'</span> keep'+(me().cpu?'s':'')+' the gun. Shoot again!');
-      else if(S.tut==null)cap(S.teams[next].cpu?'<span class="hl">'+cpuName()+'</span>’s turn…':'<span class="hl">'+esc(S.teams[next].name)+'</span>, it’s your turn!');
+      else if(S.tut==null)cap(S.teams[next].cpu?'<span class="hl">'+cpuName()+'</span>’s turn…':'<span class="hl">'+esc(S.teams[next].name)+'</span>'+pairTag(next)+', it’s your turn!');
     };
     if(S.tut==null&&magDead()){var m=reloadMsg();S.mag=[];S.turn=next;if(!isCPU()){switchTo(next,after);}else{after();render();}setTimeout(function(){cap(m);setTimeout(load,800);},600);return;}
     switchTo(next,after);
@@ -973,7 +1028,7 @@ function renderSetup(){
     '<p class="lede">4 pm to midnight on Songkran. An evil robot named MAX has shut the streets and made new rules, and its robots are waiting at every corner. The day is fun. The night is not.</p>'+
     '<div class="art sk"><svg viewBox="0 0 400 230" aria-hidden="true"><g transform="translate(0 -110)">'+strip(streetSVG())+'</g>'+
       '<g transform="translate(20 20) scale(.85)">'+strip(robot(COLORS[0],'happy',2,2))+'</g>'+
-      '<g transform="translate(220 20) scale(.85)">'+strip(robot(cpu?BOSSES[LEVELS[curPlan()[0]].boss].color:COLORS[1],'scared',2,2))+'</g><g transform="translate(164 104) scale(.36)">'+strip(gunSVG())+'</g></svg></div>'+
+      '<g transform="translate(220 20) scale(.85)">'+strip(robot(cpu?BOSSES[LEVELS[curPlan()[0]].boss].color:COLORS[1],'scared',2,2))+'</g><g transform="translate(140 100) scale(.44)">'+strip(gunSVG())+'</g></svg></div>'+
     '<div class="items-list">'+ITEM_IDS.map(function(id){var it=ITEMS[id];return '<div class="sk" data-tip="'+id+'">'+itemIcon(id)+'<span><b>'+it.name+'</b>'+it.desc+'</span></div>';}).join('')+'</div>'+
     '<p class="quiet" style="margin-top:8px">Every reload, MAX’s 📦 crate drops 2–3 random items for each robot. They land on your side of the table with a NEW sticker. Click one to use it.</p></section>'+
     '<section class="panel sk"><h2>Set up the match</h2>'+
@@ -988,6 +1043,8 @@ function renderSetup(){
       '<p class="quiet" style="margin:4px 0 0;font-size:.95rem">Played in order, earliest first: '+curPlan().map(function(i){return LEVELS[i].time;}).join(' → ')+'. '+(cpu?'MAX is the final boss at 11:59 pm.':'Day is cheerful and easy. Night is dark and hard.')+'</p></div>'+
     (cpu?'<div class="field"><span class="lab">Difficulty</span><div class="seg diff">'+['easy','normal','hard'].map(function(k){return '<label><input type="radio" name="diff" value="'+k+'"'+((setup.diff||'normal')===k?' checked':'')+'><span>'+diffIcon(k)+DIFF[k].label+'</span></label>';}).join('')+'</div><p class="quiet" style="margin:4px 0 0;font-size:.95rem">Normal: the class usually beats Bubbles and Rusty, and MAX takes one or two tries. Lose a level and the class gets +1 charge on the next try.</p></div>':'')+
     '<div class="field"><span class="lab">⏱️ Turn timer</span><div class="seg">'+[['normal','Normal'],['fast','Fast'],['off','Off']].map(function(o){return '<label><input type="radio" name="timer" value="'+o[0]+'"'+(setup.timer===o[0]?' checked':'')+'><span>'+o[1]+'</span></label>';}).join('')+'</div><p class="quiet" style="margin:4px 0 0;font-size:.95rem">The fuse starts slow (40 s at 4 pm) and gets shorter every level. If it burns out, the gun fires at YOURSELF!</p></div>'+
+    '<div class="field"><span class="lab">Speaking pairs</span><label class="check"><input type="checkbox" data-act="pairson"'+(setup.pairsOn?' checked':'')+'><span>Show whose turn it is <small>The game calls the next pair each turn.</small></span></label>'+
+      '<div class="pairset"'+(setup.pairsOn?'':' hidden')+'><label>Number of pairs <input type="number" min="2" max="25" data-pairs value="'+setup.pairs+'"></label><span class="quiet">'+pairSplitText()+'</span></div></div>'+
     '<div class="field"><span class="lab">How to play</span><p style="margin:0">On your turn, splash the other robot, or splash yourselves. Water = −1 charge. Air on yourselves = another turn. Read every action in English. Talk in Thai inside your team. A different student speaks each turn!</p></div>'+
     '<div class="actions"><button class="btn main" data-act="start">Start the story</button><button class="btn small" data-act="theme">'+themeLabel()+'</button></div></section></div></div>';
 }
@@ -1030,7 +1087,7 @@ function renderGame(){
     '<div class="tablesvg">'+tableSVG()+'</div>'+
     (far?'<div class="farrow">'+far+'</div>':'')+
     '<div class="gun '+gunCls+'">'+gunSVG()+'</div>'+
-    '<div class="nearrow">'+near+'</div>'+
+    '<div class="nearrow">'+(S.tut==null&&!lock&&!S.usedItem&&v.items.length?'<div class="usehint"><span>Use your items first, then splash!</span></div>':'')+near+'</div>'+
     '<div class="hand l">'+handSVG(v.color)+'</div><div class="hand r">'+handSVG(v.color)+'</div>'+
     '<div class="mytag sk">You: '+esc(v.name)+' '+boltsHTML(v)+(v.cuffed?' ⛓️':'')+(cracked(v)?' <span class="crk">cracked</span>':'')+'</div>'+
     (S.camIn?'<div class="camtag sk">🎥 Now it’s '+esc(v.name)+'’s side</div>':'')+
@@ -1044,7 +1101,7 @@ function renderGame(){
       '<div class="box sk"><h3>'+place.em+' '+place.time+' · level '+(S.pi+1)+' of '+S.plan.length+'</h3><p style="margin:0 0 6px;font-weight:700">'+place.name+'</p>'+progressHTML()+'</div>')+
     '<div class="box sk"><h3>In the water gun</h3>'+(S.mag?(S.easy||tut?'<div class="counts"><div class="w sk"><b>'+S.known.w+'</b>water</div><div class="a sk"><b>'+S.known.a+'</b>air</div></div>':'<p style="margin:0">Loaded: '+S.loaded.w+' water + '+S.loaded.a+' air. Remember!</p>')+chamber+(S.keep?'<span class="flag sk">Keep: shoot again</span>':'')+(S.bucket?'<span class="flag sk bucket">🪣 Next water = −2</span>':'')+(S.switched?'<span class="flag sk">🔄 A shot was switched: numbers may be wrong</span>':''):'<p class="none">Not loaded yet.</p>')+'</div>'+
     powersHTML(v,o,lock,tut)+'</div>';
-  var right='<div class="col"><div class="turn sk'+(cpuTurn()?' cputurn':'')+'" style="--tc:'+ct.color+'"><small>Holding the water gun:</small><div class="who">'+esc(ct.name)+(ct.cpu?' (CPU)':'')+'</div>'+(cpuTurn()?'<small>'+esc(ct.name)+' is playing. Watch carefully!</small>':'')+(S.timerLen&&S.tut==null&&!cpuTurn()?'<div class="timer'+(S.timeLeft<=10?' hot':'')+'">⏱️ <span id="timer">'+Math.max(0,S.timeLeft)+'</span> s</div>':'')+'</div>'+
+  var right='<div class="col">'+pairBox()+'<div class="turn sk'+(cpuTurn()?' cputurn':'')+'" style="--tc:'+ct.color+'"><small>Holding the water gun:</small><div class="who">'+esc(ct.name)+(ct.cpu?' (CPU)':'')+'</div>'+(cpuTurn()?'<small>'+esc(ct.name)+' is playing. Watch carefully!</small>':'')+(S.timerLen&&S.tut==null&&!cpuTurn()?'<div class="timer'+(S.timeLeft<=10?' hot':'')+'">⏱️ <span id="timer">'+Math.max(0,S.timeLeft)+'</span> s</div>':'')+'</div>'+
     '<div class="box sk"><h3>Splash who?</h3><div class="targets">'+
       '<button class="tb t-opp'+(tut&&tut.expect==='shoot-opp'?' glow':'')+'" data-act="shoot-opp"'+(okOpp?'':' disabled')+'><span class="e">'+targetIcon(false)+'</span><span>Splash '+esc(o.name)+'<small>“We splash '+esc(o.name)+'!”</small></span></button>'+
       '<button class="tb t-self'+(tut&&tut.expect==='shoot-self'?' glow':'')+'" data-act="shoot-self"'+(okSelf?'':' disabled')+'><span class="e">'+targetIcon(true)+'</span><span>Splash ourselves<small>Air = another turn!</small></span></button></div>'+
@@ -1118,13 +1175,15 @@ app.addEventListener('click',function(ev){
   var a=el.getAttribute('data-act');
   if(cpuTurn()&&/^(shoot-opp|shoot-self|item)$/.test(a))return;
   if(a==='easy'){setup.easy=el.checked;saveSetup();}
+  else if(a==='pairson'){setup.pairsOn=el.checked;saveSetup();renderSetup();}
+  else if(a==='pnext'||a==='pprev'){var tt=+el.getAttribute('data-t');S.pptr[tt]+=a==='pnext'?1:-1;render();}
   else if(a==='start'){saveSetup();S=newState();render();sfx('boop');}
   else if(a==='tutorial')startTutorial();
   else if(a==='skip'){S.tut=null;S.pi=0;S.round=S.plan[0];startRound();}
   else if(a==='tnext')tutAdvance();
   else if(a==='tskip'||a==='tdone')endTutorial();
   else if(a==='load'){modal=null;load();}
-  else if(a==='go'){modal=null;S.timeLeft=S.timerLen;sfx('pump');cap(me().cpu?'<span class="hl">'+cpuName()+'</span> picks up the water gun…':'<span class="hl">'+esc(me().name)+'</span>, pick up the water gun!');render();maybeCPU();}
+  else if(a==='go'){modal=null;S.timeLeft=S.timerLen;S.usedItem=false;sfx('pump');cap(me().cpu?'<span class="hl">'+cpuName()+'</span> picks up the water gun…':'<span class="hl">'+esc(me().name)+'</span>'+pairTag(S.turn)+', pick up the water gun!');render();maybeCPU();}
   else if(a==='shoot-opp')shoot(false);
   else if(a==='shoot-self')shoot(true);
   else if(a==='item')useItem(+el.getAttribute('data-i'));
@@ -1141,7 +1200,7 @@ app.addEventListener('click',function(ev){
   else if(a==='theme')cycleTheme();
 });
 app.addEventListener('change',function(ev){var el=ev.target;if(el.name==='mode'){setup.mode=el.value;saveSetup();renderSetup();}if(el.name==='timer'){setup.timer=el.value;saveSetup();}if(el.name==='diff'){setup.diff=el.value;saveSetup();}if(el.name==='plan'){var p=[].slice.call(app.querySelectorAll('input[name=plan]:checked')).map(function(x){return +x.value;});if(!p.length){el.checked=true;return;}if(setup.mode==='cpu')setup.splan=p;else setup.plan=p;saveSetup();renderSetup();}});
-app.addEventListener('input',function(ev){var el=ev.target,k=el.getAttribute('data-team');if(k){setup[k]=el.value;saveSetup();}});
+app.addEventListener('input',function(ev){var el=ev.target,k=el.getAttribute('data-team');if(k){setup[k]=el.value;saveSetup();}if(el.hasAttribute('data-pairs')){var v=+el.value;if(v>=2&&v<=25){setup.pairs=v;saveSetup();var q=el.parentNode.parentNode.querySelector('.quiet');if(q)q.innerHTML=pairSplitText();}}});
 document.addEventListener('keydown',function(ev){
   var tag=(ev.target.tagName||'').toLowerCase();if(tag==='input')return;
   if((ev.key==='Enter'||ev.key===' ')&&modal){var b=app.querySelector('.modal [data-focus]');if(b){ev.preventDefault();b.click();}}
