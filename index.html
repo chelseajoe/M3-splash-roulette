@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Splash Roulette v12: Before Midnight</title>
+<title>Splash Roulette v13: Before Midnight</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -170,8 +170,17 @@ h1,h2,h3{font-family:var(--title);font-weight:600;letter-spacing:.01em;margin:0}
 .obj .tile{width:100%;aspect-ratio:1;border-radius:14px;background:#fff;border:3px solid #2d2a3a;box-shadow:0 4px 0 #2d2a3a;display:grid;place-items:center}
 .obj .tile svg{width:80%;height:80%}
 .obj .nm{font-size:clamp(.62rem,1.45vh,.85rem);font-weight:800;color:#2d2a3a;background:#fff;border:2px solid #2d2a3a;border-radius:999px;padding:0 .45em;white-space:nowrap;line-height:1.4}
-.obj:hover:not(:disabled){transform:translateY(-8%)}
-.obj:disabled{opacity:.5}
+.obj:hover:not(:disabled):not([aria-disabled=true]){transform:translateY(-8%)}
+.obj:disabled,.obj[aria-disabled=true]{opacity:.5;cursor:default}
+.obj[aria-disabled=true]:hover{transform:none}
+.prow[aria-disabled=true]{cursor:default}
+.tip{position:fixed;z-index:200;display:none;max-width:280px;padding:10px 12px;pointer-events:none;--fill:#fff;color:#2d2a3a;box-shadow:0 4px 0 #2d2a3a;font-size:1rem}
+.tip .th{display:flex;gap:8px;align-items:center}
+.tip svg{width:34px;height:34px;flex:none}
+.tip b{font-family:var(--title);font-weight:600;font-size:1.25rem}
+.tip p{margin:6px 0 0;line-height:1.3}
+.tip .ph{font-weight:800}
+.tip .ow{color:#c0303c;font-weight:800;font-size:.9rem}
 .obj.glow{animation:objglow 1.1s ease-in-out infinite}
 @keyframes objglow{50%{transform:translateY(-10%) scale(1.08)}}
 .obj.glow .tile{box-shadow:0 0 0 5px var(--yellow),0 4px 0 #2d2a3a}
@@ -330,8 +339,8 @@ h1,h2,h3{font-family:var(--title);font-weight:600;letter-spacing:.01em;margin:0}
 .powers{padding:8px 10px}
 .prow{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:5px;align-items:center;width:100%;text-align:left;border:2px solid transparent;background:transparent;border-radius:10px;padding:2px 4px;opacity:.55;margin-bottom:2px}
 .prow.have{opacity:1;background:var(--paper-2);border-color:var(--ink)}
-.prow:disabled{cursor:default}
-.prow.have:not(:disabled):hover{background:var(--yellow);color:#2d2a3a}
+.prow:disabled,.prow[aria-disabled=true]{cursor:default}
+.prow.have:not([aria-disabled=true]):hover{background:var(--yellow);color:#2d2a3a}
 .prow .pi svg{width:28px;height:28px;display:block}
 .prow b{display:block;font-size:.98rem;line-height:1.1}
 .prow small{display:none}
@@ -339,7 +348,7 @@ h1,h2,h3{font-family:var(--title);font-weight:600;letter-spacing:.01em;margin:0}
 .prow b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prow .pc i,.prow .pc em{min-width:18px!important;padding:0 4px!important}
 .powers h3 small{font-family:var(--hand);font-weight:700;font-size:.8rem}
-.prow.have:not(:disabled):hover small{color:#2d2a3a}
+.prow.have:not([aria-disabled=true]):hover small{color:#2d2a3a}
 .prow .pc{display:flex;gap:4px}
 .prow .pc i,.prow .pc em{font-style:normal;font-weight:800;min-width:22px;text-align:center;border-radius:999px;padding:0 6px;font-size:.9rem}
 .prow .pc i{background:var(--card);border:2px solid var(--ink)}
@@ -366,7 +375,7 @@ h1,h2,h3{font-family:var(--title);font-weight:600;letter-spacing:.01em;margin:0}
 <script>
 (function(){
 "use strict";
-var KEY='splash-v12';
+var KEY='splash-v13';
 var INK='var(--ink)';
 var COLORS=['#5b9bff','#ffb020'];
 var BOSSES={
@@ -631,6 +640,8 @@ function load(){
   for(var s=0;s<size;s++)setTimeout(function(){sfx('shell');},s*140+200);
 }
 function dropFirst(){var sh=S.mag.shift();S.know.shift();if(sh==='w')S.known.w=Math.max(0,S.known.w-1);else S.known.a=Math.max(0,S.known.a-1);return sh;}
+function magDead(){return !S.mag||!S.mag.length||S.mag.indexOf('w')<0;}
+function reloadMsg(){return S.mag&&S.mag.length?'Only air left in the gun… reloading!':'The gun is empty… reloading.';}
 function cap(html){S.caption=html;var c=document.getElementById('caption');if(c)c.innerHTML=html;}
 function addLog(t,txt){S.log.unshift({c:t.color,txt:txt});S.log=S.log.slice(0,5);}
 
@@ -687,7 +698,7 @@ function useItem(i){
   if(id==='keep'&&S.keep){cap('You already keep the gun this turn!');return;}
   if(id==='bucket'&&S.bucket){cap('The bucket is already full!');return;}
   if(id==='cuffs'&&opp().cuffed){cap('They are already in handcuffs!');return;}
-  if(id==='steal'){var theirs=opp().items.filter(function(x){return x!=='steal';});if(!theirs.length){cap('They have nothing to steal!');return;}modal={type:'steal',idx:i};sfx('boop');render();return;}
+  if(id==='steal'){var theirs=stealable(t,opp());if(!theirs.length){cap(opp().items.length?'Nothing useful to steal right now!':'They have nothing to steal!');return;}modal={type:'steal',idx:i};sfx('boop');render();return;}
   markUsed(t,i);
   if(id==='manual'){t.items.splice(i,1);S.know[0]=S.mag[0];addLog(t,'🔧 Manual');modal={type:'manual'};sfx('boop');render();return;}
   t.items.splice(i,1);
@@ -710,6 +721,7 @@ function applyCore(id,t){
   addLog(t,ITEMS[id].name);
   return note;
 }
+function stealable(t,o){return o.items.filter(function(x,i,a){if(x==='steal'||a.indexOf(x)!==i)return false;if(x==='kit')return t.lives<t.max&&!cracked(t);if(x==='bucket')return !S.bucket;if(x==='cuffs')return !o.cuffed;return true;});}
 function stealPick(id){
   var t=me(),o=opp(),k=o.items.indexOf(id);if(k<0)return;
   if(id==='kit'&&(t.lives>=t.max||cracked(t))){cap('That won’t help you right now!');return;}
@@ -728,7 +740,7 @@ function manualChoice(out){
 function closeItem(){
   var id=S.viaSteal?'steal':(modal&&modal.id);S.viaSteal=false;modal=null;
   if(S.tut!=null&&TUT[S.tut].expect==='item:'+id){tutAdvance();return;}
-  if(!S.mag.length){render();cap('The gun is empty… reloading.');setTimeout(load,900);return;}
+  if(!S.mag.length||(S.tut==null&&magDead())){var m=reloadMsg();S.mag=[];render();cap(m);setTimeout(load,900);return;}
   render();
 }
 
@@ -778,7 +790,7 @@ function cpuAct(){
       S.cpuUsed=used;
       cap('<span class="maxline">'+esc(cpuName())+'</span> uses '+ITEMS[used].name+'! '+esc(note));sfx('boop');render();
       setTimeout(function(){S.cpuUsed=null;render();},1400);
-      if(!S.mag.length){cpuTimer=setTimeout(function(){cap('The gun is empty… reloading.');load();},1900);return;}
+      if(magDead()){var m=reloadMsg();cpuTimer=setTimeout(function(){S.mag=[];cap(m);load();},1900);return;}
       cpuTimer=setTimeout(cpuAct,2100);return;
     }
     shoot(d.shoot==='self');
@@ -827,7 +839,7 @@ function fire(self){
       else if(kept)cap('<span class="hl">'+esc(me().name)+'</span> keep'+(me().cpu?'s':'')+' the gun. Shoot again!');
       else if(S.tut==null)cap(S.teams[next].cpu?'<span class="hl">'+cpuName()+'</span>’s turn…':'<span class="hl">'+esc(S.teams[next].name)+'</span>, it’s your turn!');
     };
-    if(!S.mag.length&&S.tut==null){S.turn=next;if(!isCPU()){switchTo(next,after);}else{after();render();}setTimeout(function(){cap('The gun is empty… reloading.');setTimeout(load,800);},600);return;}
+    if(S.tut==null&&magDead()){var m=reloadMsg();S.mag=[];S.turn=next;if(!isCPU()){switchTo(next,after);}else{after();render();}setTimeout(function(){cap(m);setTimeout(load,800);},600);return;}
     switchTo(next,after);
   },2300);
 }
@@ -944,6 +956,7 @@ function updateHeartbeat(){
 var app=document.getElementById('app');
 function strip(svg){return svg.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');}
 function render(){
+  hideTip();
   var scr=S?S.screen:'setup';if(scr!==lastScreen){lastScreen=scr;try{window.scrollTo(0,0);}catch(e){}}
   if(!S)renderSetup();else if(S.screen==='story')renderStory();else if(S.screen==='final')renderFinal();else renderGame();
   updateHeartbeat();
@@ -960,9 +973,8 @@ function renderSetup(){
     '<p class="lede">4 pm to midnight on Songkran. An evil robot named MAX has shut the streets and made new rules, and its robots are waiting at every corner. The day is fun. The night is not.</p>'+
     '<div class="art sk"><svg viewBox="0 0 400 230" aria-hidden="true"><g transform="translate(0 -110)">'+strip(streetSVG())+'</g>'+
       '<g transform="translate(20 20) scale(.85)">'+strip(robot(COLORS[0],'happy',2,2))+'</g>'+
-      '<g transform="translate(150 70) scale(.62)">'+strip(gunSVG())+'</g>'+
-      '<g transform="translate(220 20) scale(.85)">'+strip(robot(cpu?BOSSES[LEVELS[curPlan()[0]].boss].color:COLORS[1],'scared',2,2))+'</g></svg></div>'+
-    '<div class="items-list">'+ITEM_IDS.map(function(id){var it=ITEMS[id];return '<div class="sk">'+itemIcon(id)+'<span><b>'+it.name+'</b>'+it.desc+'</span></div>';}).join('')+'</div>'+
+      '<g transform="translate(220 20) scale(.85)">'+strip(robot(cpu?BOSSES[LEVELS[curPlan()[0]].boss].color:COLORS[1],'scared',2,2))+'</g><g transform="translate(164 104) scale(.36)">'+strip(gunSVG())+'</g></svg></div>'+
+    '<div class="items-list">'+ITEM_IDS.map(function(id){var it=ITEMS[id];return '<div class="sk" data-tip="'+id+'">'+itemIcon(id)+'<span><b>'+it.name+'</b>'+it.desc+'</span></div>';}).join('')+'</div>'+
     '<p class="quiet" style="margin-top:8px">Every reload, MAX’s 📦 crate drops 2–3 random items for each robot. They land on your side of the table with a NEW sticker. Click one to use it.</p></section>'+
     '<section class="panel sk"><h2>Set up the match</h2>'+
     '<div class="field"><span class="lab">Who plays?</span><div class="modes">'+
@@ -1006,8 +1018,8 @@ function renderGame(){
   var place=LV();
   var okOpp=!lock&&tutAllowed('shoot-opp'),okSelf=!lock&&tutAllowed('shoot-self');
   var nv=v.items.length-(v.newCount||0),no=o.items.length-(o.newCount||0);
-  var near=v.items.map(function(id,i){var it=ITEMS[id],ok=!lock&&tutAllowed('item:'+id);return '<button class="obj'+(tut&&tut.expect==='item:'+id?' glow':'')+(i>=nv?' new':'')+'" data-act="item" data-i="'+i+'" data-id="'+id+'" aria-label="Use '+it.name+': '+it.desc+'"'+(ok?'':' disabled')+'><span class="tile">'+itemIcon(id)+'</span><span class="nm">'+it.name+'</span></button>';}).join('');
-  var far=o.items.map(function(id,i){return '<span class="'+(i>=no?'new':'')+'" title="'+ITEMS[id].name+'">'+itemIcon(id)+'</span>';}).join('');
+  var near=v.items.map(function(id,i){var it=ITEMS[id],ok=!lock&&tutAllowed('item:'+id);return '<button data-tip="'+id+'" class="obj'+(tut&&tut.expect==='item:'+id?' glow':'')+(i>=nv?' new':'')+'" data-act="item" data-i="'+i+'" data-id="'+id+'" aria-label="Use '+it.name+': '+it.desc+'"'+(ok?'':' aria-disabled="true"')+'><span class="tile">'+itemIcon(id)+'</span><span class="nm">'+it.name+'</span></button>';}).join('');
+  var far=o.items.map(function(id,i){return '<span data-tip="'+id+'" data-owner="'+esc(o.name)+'" class="'+(i>=no?'new':'')+'">'+itemIcon(id)+'</span>';}).join('');
   var dangerAim=anim&&anim.stage==='aim'&&tgt===vi;
   var scene='<div class="scenewrap"><section class="scene th-'+(S.tut!=null?'day':place.theme)+(S.camIn?' turnin':'')+(dangerAim?' danger':'')+'" id="scene" aria-label="The street table">'+streetSVG()+
     '<div class="lamp"><svg viewBox="0 0 80 90" aria-hidden="true"><line x1="40" y1="0" x2="40" y2="30" stroke="#2d2a3a" stroke-width="3"/><path d="M14 56 Q14 30 40 30 Q66 30 66 56 Z" fill="#3b3f52" stroke="#2d2a3a" stroke-width="3"/><ellipse cx="40" cy="58" rx="12" ry="7" fill="#fff3b0" stroke="#2d2a3a" stroke-width="2.5"/></svg></div>'+
@@ -1022,7 +1034,7 @@ function renderGame(){
     '<div class="hand l">'+handSVG(v.color)+'</div><div class="hand r">'+handSVG(v.color)+'</div>'+
     '<div class="mytag sk">You: '+esc(v.name)+' '+boltsHTML(v)+(v.cuffed?' ⛓️':'')+(cracked(v)?' <span class="crk">cracked</span>':'')+'</div>'+
     (S.camIn?'<div class="camtag sk">🎥 Now it’s '+esc(v.name)+'’s side</div>':'')+
-    '<div class="shade"></div>'+(S.tut==null&&S.teams.some(function(x){return x.lives===1;})?'<div class="redalert"></div>':'')+
+    '<div class="shade"></div>'+(S.tut==null&&v.lives===1?'<div class="redalert"></div>':'')+
     '<div class="dim"></div></section></div>';
   var chamber=S.mag?'<div class="chamber">'+S.mag.map(function(x,i){var k=S.know[i];return '<span class="cs sk'+(i===0?' next':'')+(k?' '+k:'')+'" title="Shot '+(i+1)+'">'+(k?(k==='w'?dropIcon():airIcon()):(i+1))+'</span>';}).join('')+'</div><p class="key">← the pink one is the next shot</p>':'';
   var left='<div class="col">'+
@@ -1056,7 +1068,7 @@ function powersHTML(v,o,lock,tut){
   ITEM_IDS.forEach(function(id){
     var it=ITEMS[id],mine=v.items.filter(function(x){return x===id;}).length,theirs=o.items.filter(function(x){return x===id;}).length,idx=v.items.indexOf(id);
     var ok=mine&&!lock&&tutAllowed('item:'+id);
-    h+='<button title="'+it.name+': '+it.desc+'" class="prow'+(mine?' have':'')+(tut&&tut.expect==='item:'+id?' glow':'')+'" data-act="item" data-i="'+idx+'" aria-label="'+it.name+': '+it.desc+'"'+(ok?'':' disabled')+'><span class="pi">'+itemIcon(id)+'</span><span class="pt"><b>'+it.name+'</b><small>'+it.desc+'</small></span><span class="pc"><i title="You have">'+mine+'</i>'+(theirs?'<em title="'+esc(o.name)+' has">'+theirs+'</em>':'')+'</span></button>';
+    h+='<button data-tip="'+id+'" class="prow'+(mine?' have':'')+(tut&&tut.expect==='item:'+id?' glow':'')+'" data-act="item" data-i="'+idx+'" aria-label="'+it.name+': '+it.desc+'"'+(ok?'':' aria-disabled="true"')+'><span class="pi">'+itemIcon(id)+'</span><span class="pt"><b>'+it.name+'</b><small>'+it.desc+'</small></span><span class="pc"><i title="You have">'+mine+'</i>'+(theirs?'<em title="'+esc(o.name)+' has">'+theirs+'</em>':'')+'</span></button>';
   });
   return h+'</div><p class="key" style="margin:4px 0 0">White = yours · red = '+esc(o.name)+'’s</p></div>';
 }
@@ -1078,7 +1090,7 @@ function modalHTML(){
     return wrap('<h2 id="mh">'+S.loaded.w+' water · '+S.loaded.a+' air</h2><div class="shells">'+sh.map(function(x,k){return '<span class="shell sk '+x+'" style="animation-delay:'+(k*0.14)+'s">'+(x==='w'?dropIcon():airIcon())+'</span>';}).join('')+'</div><p class="quiet">They go into the gun in a secret order.'+(S.easy?'':' Remember the numbers!')+'</p>'+dealt+'<button class="btn main" data-act="go" data-focus>Let’s play!</button>');}
   if(modal.type==='item'){var it=ITEMS[modal.id],t=me();
     return wrap('<p class="quiet" style="font-weight:700">'+esc(t.name)+' say:</p><div class="phrase sk">“'+esc(modal.phrase||it.phrase)+'”</div><span class="bigicon">'+itemIcon(modal.id)+'</span><h2 id="mh">'+it.name+'</h2><p style="font-size:1.35rem">'+esc(modal.note)+'</p><button class="btn main" data-act="close" data-focus>OK!</button>',t.color);}
-  if(modal.type==='steal'){var oo=opp(),uniq=oo.items.filter(function(x,i,a){return x!=='steal'&&a.indexOf(x)===i;});
+  if(modal.type==='steal'){var oo=opp(),uniq=stealable(me(),oo);
     return wrap('<span class="bigicon">'+itemIcon('steal')+'</span><h2 id="mh">Steal</h2><div class="phrase sk">“Give me that!”</div><p>Take one of '+esc(oo.name)+'’s items. You use it right now.</p><div class="pick">'+uniq.map(function(x){return '<button class="btn" data-act="spick" data-id="'+x+'" style="display:flex;gap:6px;align-items:center"><span style="width:30px;height:30px;display:inline-block">'+itemIcon(x)+'</span>'+ITEMS[x].name+'</button>';}).join('')+'</div><button class="btn small" data-act="cancel">Cancel</button>');}
   if(modal.type==='manual'){var x=S.mag[0];
     return wrap('<p class="quiet" style="font-weight:700">'+esc(me().name)+' say:</p><div class="phrase sk">“We’ll do it manually.”</div><span class="bigicon">'+itemIcon('manual')+'</span><h2 id="mh">Manual</h2><div class="shells"><span class="shell sk '+x+'">'+(x==='w'?dropIcon():airIcon())+'</span></div><p>The next shot is <b>'+shotName(x)+'</b>. Keep it, or throw it out?</p><div class="pick"><button class="btn blue" data-act="manual-keep">Keep it</button><button class="btn main" data-act="manual-out">Throw it out</button></div>');}
@@ -1102,7 +1114,7 @@ function renderFinal(){
 
 /* ---------- events ---------- */
 app.addEventListener('click',function(ev){
-  ac();seqStart();var el=ev.target.closest('[data-act]');if(!el||el.disabled)return;
+  ac();seqStart();hideTip();var el=ev.target.closest('[data-act]');if(!el||el.disabled||el.getAttribute('aria-disabled')==='true')return;
   var a=el.getAttribute('data-act');
   if(cpuTurn()&&/^(shoot-opp|shoot-self|item)$/.test(a))return;
   if(a==='easy'){setup.easy=el.checked;saveSetup();}
@@ -1134,6 +1146,25 @@ document.addEventListener('keydown',function(ev){
   var tag=(ev.target.tagName||'').toLowerCase();if(tag==='input')return;
   if((ev.key==='Enter'||ev.key===' ')&&modal){var b=app.querySelector('.modal [data-focus]');if(b){ev.preventDefault();b.click();}}
 });
+var tipEl=null;
+function hideTip(){if(tipEl)tipEl.style.display='none';}
+function moveTip(ev){
+  if(!tipEl||tipEl.style.display==='none')return;
+  var w=tipEl.offsetWidth,h=tipEl.offsetHeight,x=ev.clientX+16,y=ev.clientY+18;
+  if(x+w>innerWidth-8)x=ev.clientX-w-16;if(y+h>innerHeight-8)y=ev.clientY-h-14;
+  tipEl.style.left=Math.max(8,x)+'px';tipEl.style.top=Math.max(8,y)+'px';
+}
+document.addEventListener('mouseover',function(ev){
+  var el=ev.target.closest&&ev.target.closest('[data-tip]');
+  if(!el){hideTip();return;}
+  var id=el.getAttribute('data-tip'),it=ITEMS[id];if(!it)return;
+  if(!tipEl){tipEl=document.createElement('div');tipEl.className='tip sk';tipEl.setAttribute('role','tooltip');document.body.appendChild(tipEl);}
+  var owner=el.getAttribute('data-owner');
+  tipEl.innerHTML='<div class="th">'+itemIcon(id)+'<b>'+it.name+'</b></div><p>'+esc(it.desc)+'</p><p class="ph">Say: “'+esc(it.phrase)+'”</p>'+(owner?'<p class="ow">'+owner+' has this</p>':'');
+  tipEl.style.display='block';moveTip(ev);
+});
+document.addEventListener('mousemove',moveTip);
+document.addEventListener('scroll',hideTip,true);
 function showInfo(ev){var o=ev.target.closest&&ev.target.closest('.obj');if(!o||!S)return;var box=document.getElementById('iteminfo');if(box)box.innerHTML=infoHTML(o.getAttribute('data-id'),S.teams[viewIdx()]);}
 app.addEventListener('mouseover',showInfo);
 app.addEventListener('focusin',showInfo);
